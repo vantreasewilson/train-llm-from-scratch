@@ -95,12 +95,15 @@ def split_text(raw: str, val_frac: float) -> tuple[list[str], list[str]]:
 def load_documents(args: argparse.Namespace) -> tuple[list[str], list[str], str]:
     raw_dir = Path(args.raw_dir)
     if args.dataset == "tinystories":
+        continue #do not import tiny stories
+        '''
         max_bytes = int(args.max_mb * 1e6)
         train_file = download(TINYSTORIES.format(split="train"), raw_dir / f"tinystories_train_{args.max_mb:g}mb.txt", max_bytes)
         val_file = download(TINYSTORIES.format(split="valid"), raw_dir / "tinystories_valid.txt")
         train = split_stories(train_file.read_text(encoding="utf-8", errors="replace"))
         val = split_stories(val_file.read_text(encoding="utf-8", errors="replace"))[: args.max_val_docs]
         return train, val, "TinyStories V2 (roneneldan/TinyStories)"
+        '''
     if args.dataset == "shakespeare":
         path = download(SHAKESPEARE, raw_dir / "tinyshakespeare.txt")
         train, val = split_text(path.read_text(encoding="utf-8"), args.val_frac)
