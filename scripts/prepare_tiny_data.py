@@ -48,7 +48,6 @@ from src.tokenizer import EOT, BPETokenizer, tokenizer_from_spec, tokenizer_spec
 
 TINYSTORIES = "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-{split}.txt"
 SHAKESPEARE = "https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt"
-TEXT = "/content/drive/MyDrive/2026_2027/cs156/assignment_3/my_assignment_writing.txt"
 
 
 def download(url: str, dest: Path, max_bytes: int | None = None) -> Path:
@@ -95,29 +94,17 @@ def split_text(raw: str, val_frac: float) -> tuple[list[str], list[str]]:
 
 def load_documents(args: argparse.Namespace) -> tuple[list[str], list[str], str]:
     raw_dir = Path(args.raw_dir)
-    '''
     if args.dataset == "tinystories":
-        #continue #do not import tiny stories
         max_bytes = int(args.max_mb * 1e6)
         train_file = download(TINYSTORIES.format(split="train"), raw_dir / f"tinystories_train_{args.max_mb:g}mb.txt", max_bytes)
         val_file = download(TINYSTORIES.format(split="valid"), raw_dir / "tinystories_valid.txt")
         train = split_stories(train_file.read_text(encoding="utf-8", errors="replace"))
         val = split_stories(val_file.read_text(encoding="utf-8", errors="replace"))[: args.max_val_docs]
         return train, val, "TinyStories V2 (roneneldan/TinyStories)"
-        '''
     if args.dataset == "shakespeare":
         path = download(SHAKESPEARE, raw_dir / "tinyshakespeare.txt")
-        
-        print("SHAKESPEARE path")
-        print(type(path))
-        print(path)
-        
         train, val = split_text(path.read_text(encoding="utf-8"), args.val_frac)
         return train, val, "Tiny Shakespeare"
-    if args.dataset == "text":
-        path = TEXT
-        print("text path", TEXT)
-        return train, val, "Text" = split_text(path.read_text(encoding="utf-8"), args.val_frac)
     if not args.input:
         raise SystemExit("--dataset text needs --input path/to/your.txt")
     train, val = split_text(Path(args.input).read_text(encoding="utf-8"), args.val_frac)
@@ -163,13 +150,12 @@ def write_h5(path: Path, tokens: np.ndarray, spec: dict, source: str, n_docs: in
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    #p.add_argument("--dataset", choices=["tinystories", "shakespeare", "text"], default="tinystories")
-    p.add_argument("--dataset", choices=["shakespeare", "text"], default="text")
+    p.add_argument("--dataset", choices=["tinystories", "shakespeare", "text"], default="tinystories")
     p.add_argument("--input", default=None, help="your text file (with --dataset text)")
     p.add_argument("--out_dir", default="data/tiny")
     p.add_argument("--raw_dir", default="data/raw", help="where downloads are cached")
-    #p.add_argument("--max_mb", type=float, default=25, help="TinyStories: MB of training text to download")
-    #p.add_argument("--max_val_docs", type=int, default=5000, help="TinyStories: stories kept for validation")
+    p.add_argument("--max_mb", type=float, default=25, help="TinyStories: MB of training text to download")
+    p.add_argument("--max_val_docs", type=int, default=5000, help="TinyStories: stories kept for validation")
     p.add_argument("--val_frac", type=float, default=0.1, help="shakespeare / text: fraction held out")
     p.add_argument("--tokenizer", default="bpe", help="bpe, r50k_base, cl100k_base or o200k_base")
     p.add_argument("--vocab_size", type=int, default=4096, help="BPE vocabulary size")
