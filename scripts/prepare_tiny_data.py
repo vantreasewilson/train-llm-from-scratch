@@ -150,7 +150,7 @@ def write_h5(path: Path, tokens: np.ndarray, spec: dict, source: str, n_docs: in
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--dataset", choices=["tinystories", "shakespeare", "text"], default="tinystories")
+    p.add_argument("--dataset", choices=["tinystories", "shakespeare", "text"], default="text")
     p.add_argument("--input", default=None, help="your text file (with --dataset text)")
     p.add_argument("--out_dir", default="data/tiny")
     p.add_argument("--raw_dir", default="data/raw", help="where downloads are cached")
